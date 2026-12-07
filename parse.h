@@ -13,24 +13,12 @@
 #include <libxml2/libxml/parser.h>
 
 
-typedef struct
-{
-    char name[2048];
-    bool duplicated;
-}urltmp;
-
-typedef struct
-{
-    char link_url[2048];
-    bool link_found;
-} Links;
-
 typedef struct{
     int count;
     xmlChar **urls;
 }Hrefs;
 
-
-Hrefs parse_html(char*html);
+Hrefs parseHtml(char*html);
+bool normalizeHref(xmlChar **href, const char *base_url);
 
 #endif

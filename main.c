@@ -2,8 +2,6 @@
 #include "web.h"
 
 
-
-//main function
 int main(int argc, char* argv[])
 {
     /*
@@ -30,5 +28,5 @@ int main(int argc, char* argv[])
     {
         printf("the url should be include the http or https beginnig");
     }
-    
+
 }
