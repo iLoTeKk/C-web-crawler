@@ -11,7 +11,6 @@
 
 
 // functions calling And constant values
-xmlChar *bases_url(xmlChar *base_url, xmlChar *href);
 void parse_links(char *url, int links_wanted, int Mode, int Depth);
 bool is_duplicate(char *url);
 
@@ -135,13 +134,13 @@ void parse_links(char *url,int links_wanted, int Mode, int Depth)
             //if the href start from a-z, A-Z, or '.' take it and combine it
             if ((href[0]  >= 'a' && href[0] <= 'z')  || (href[0]  >= 'A' && href[0] <= 'Z') || href[0] == '.' )
             {
-                xmlChar *href_updated = bases_url(url, href);
+                xmlChar *href_updated = xmlBuildURI(href, (xmlChar *)url);  
                 href = xmlStrdup(href_updated);
             }
             //if it's only 1 '/' also take it and combine it
             else if (href[0] == '/' && href[1] != '/' && strlen(href) > 2)
             {
-                xmlChar *href_updated = bases_url(url, href);
+                xmlChar *href_updated = xmlBuildURI(href, (xmlChar *)url);  
                 href = xmlStrdup(href_updated);
             }
             //if it's only one '/' alone free it and continue
@@ -250,99 +249,3 @@ bool is_duplicate(char *url)
     return false;
 }
 
-//this function for adjusting invalid hrefs
-xmlChar *bases_url(xmlChar *base_url, xmlChar *href)
-{
-    // this function will parse the url to multiple components e.g: schema (http/https), host(www.example.com), paths
-    // and the data structure here is a libxml datatype xmlURI
-    xmlURI *base_uri = xmlParseURI((const char *)base_url);
-    if (!base_uri)
-    {
-        fprintf(stderr, "Failed to parse base URL\n");
-        return NULL;
-    }
-
-    // here the case for '/'
-    //e.g: url = https://www.example.com/path1/path2/ href = /path3/path4 -> result should be https://www.example.com/path3/path4
-    if (href[0] == '/')
-    {
-        //the xmlStrdup will allocate memory for the argument size and copy the argument into the variables
-        //the base_uri->schema means (http:// or https://) and we made copy so we can create the full path later
-        xmlChar *resolved_url = xmlStrdup(base_uri->scheme);
-        //here we just stored the domain into a server variables e.g: (www.example.com)
-        xmlChar *server = base_uri->server;
-        if (server == NULL) {
-            fprintf(stderr, "No host found in base URL\n");
-            xmlFreeURI(base_uri);
-            return NULL;
-        }
-
-        // here we're combining every thing with each other, xmlStrcat is same as strcat in string.h library but but it deals with xmlChar
-        resolved_url = xmlStrcat(resolved_url, (const xmlChar *)"://");
-        resolved_url = xmlStrcat(resolved_url, server);
-        resolved_url = xmlStrcat(resolved_url, href);
-
-        xmlFreeURI(base_uri);
-        return resolved_url;
-    }
-
-    //here for the case if it's ./
-    else if (href[0] == '.' && href[1] == '/')
-    {
-        // store the path
-        xmlChar *new_path = xmlStrdup(base_uri->path);
-
-        // check if the new path doesn't end with '/'
-        if (xmlStrlen(new_path) > 0 && new_path[xmlStrlen(new_path) - 1] != '/')
-        {
-            // if it doen't end  with '/' add '/' to the end of the path
-            new_path = xmlStrcat(new_path, (const xmlChar *)"/");
-        }
-
-        //this mean to skip the './' part and start from the 3rd position
-        new_path = xmlStrcat(new_path, href + 2);
-
-        // start building the new href
-        xmlChar *resolved_url = xmlStrdup(base_uri->scheme);
-        resolved_url = xmlStrcat(resolved_url, (const xmlChar *)"://");
-        resolved_url = xmlStrcat(resolved_url, base_uri->server);
-        resolved_url = xmlStrcat(resolved_url, new_path);
-
-        //freeing
-        xmlFreeURI(base_uri);
-        return resolved_url;
-    }
-
-    //for the rest of charecters
-    else
-    {
-        // store the path
-        xmlChar *new_path = xmlStrdup(base_uri->path);
-
-        // check if there's a slash at the end
-        if (xmlStrlen(new_path) > 0 && new_path[xmlStrlen(new_path) - 1] == '/')
-        {
-            // if there's just mix them
-            new_path = xmlStrcat(new_path, href);
-        }
-        else
-        {
-            // if not add one then mix them
-            new_path = xmlStrcat(new_path, (const xmlChar *)"/");
-            new_path = xmlStrcat(new_path, href);
-        }
-
-        // it's time for the building
-        xmlChar *resolved_url = xmlStrdup(base_uri->scheme);
-        resolved_url = xmlStrcat(resolved_url, (const xmlChar *)"://");
-        resolved_url = xmlStrcat(resolved_url, base_uri->server);  // Correct field for host
-        resolved_url = xmlStrcat(resolved_url, new_path);
-
-        xmlFreeURI(base_uri);
-        return resolved_url;
-    }
-
-    xmlFreeURI(base_uri);
-    //if nothing worked return NULL
-    return NULL;
-}
