@@ -25,7 +25,12 @@ typedef struct
     bool link_found;
 } Links;
 
+typedef struct{
+    int count;
+    xmlChar **urls;
+}Hrefs;
 
-xmlChar *resolve_url(xmlChar *base_url, xmlChar *href)
+
+Hrefs parse_html(char*html);
 
 #endif

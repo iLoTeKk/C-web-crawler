@@ -10,28 +10,80 @@
 #include <libxml2/libxml/parser.h>
 
 
-// functions calling And constant values
-void parse_links(char *url, int links_wanted, int Mode, int Depth);
-bool is_duplicate(char *url);
-
-
 #define AC_RED "\x1b[31m"
 #define AC_GREEN "\x1b[32m"
 #define AC_NORMAL "\x1b[m"
 #define AC_BLUE "\x1b[34m"
 
 
-//this struct to keep track of the link url and if the link is found
+Hrefs parse_html(char*html){
 
-// we initiate it so we can allocate it later
-Links *linkes = NULL;
+    Hrefs hrefs = {0};
 
-//this is the count of the total links
-int link_count = 0;
-//this is the count of the crawled times AKA links_wanted
-int link_crawled = 0;
-//we initiate it also
-urltmp *urlman = NULL;
+    /*
+    * The htmlDocPtr is a html doc datatype so we made a variable named doc
+    * and the htmlReadMemory() function which will take the web_request and convert it into a html tree
+    * You Should call xmlFreeDoc() on the htmlDocPtr when retreiving it from htmlReadMemory() call.
+    */
+    htmlDocPtr doc = htmlReadMemory(html, strlen(html), NULL, NULL, HTML_PARSE_NOERROR | HTML_PARSE_NOWARNING); 
+    if (!doc)
+    {
+        fprintf(stderr, "Failed to parse HTML.\n");
+        return hrefs;
+    }
+
+
+    /*
+    * The xmlXPathContextPtr is data type for the XPath conrtext.
+    * And the function of it will convert from html tree to xpath context.
+    * We Need this so we can apply XPath Search Query agains it.
+    * You Should call xmlXPathFreeContext() on xmlXPathContextPtr returned from xmlXPathNewContext() call.
+    */
+    xmlXPathContextPtr query_context = xmlXPathNewContext(doc);
+    if (!query_context)
+    {
+        fprintf(stderr,"Failed to create xpath query\n");
+        xmlFreeDoc(doc);
+        return hrefs;
+    }
+
+    /*
+    * This Will run An XPath Query on an XPathXContext Object.
+    * It'll Return XPathObject which contains the nessearry data you need (represented as nodes).
+    * You Should call xmlXPathFreeObject(result) on any XPathObject Returned By xmlXPathEvalExpression() call.
+    */
+    xmlXPathObjectPtr result = xmlXPathEvalExpression((xmlChar*)"//a[@href]", query_context);
+    if(!result || xmlXPathNodeSetIsEmpty(result->nodesetval)){
+        xmlXPathFreeObject(result);
+        xmlXPathFreeContext(query_context);
+        xmlFreeDoc(doc);
+        return hrefs;
+    }
+
+    /*
+    * Parse those result and store them in a custom Struct so we can Free other variable since they're connected.
+    */
+    int total = result->nodesetval->nodeNr;
+    hrefs.urls = malloc(total * sizeof(xmlChar *));
+    if(!hrefs.urls){
+        xmlXPathFreeObject(result);
+        xmlXPathFreeContext(query_context);
+        xmlFreeDoc(doc);
+        return hrefs;
+    }
+
+    for(int i =0; i < total; i++){
+        xmlChar *href = xmlGetProp(result->nodesetval->nodeTab[i], (xmlChar *)"href");
+        if(href){
+            hrefs.urls[hrefs.count++] = href;
+        }
+    }
+
+    xmlXPathFreeObject(result);
+    xmlXPathFreeContext(query_context);
+    xmlFreeDoc(doc);
+    return hrefs;
+}
 
 
 
@@ -75,28 +127,11 @@ void parse_links(char *url,int links_wanted, int Mode, int Depth)
     }
 
 
-    /*the htmlDocPtr is a html doc datatype so we made a variable named doc
-    and the htmlReadMemory() function which will take the web_request and convert it into a html tree
-    the first argument is the html string 2nd is the length 3rd and 4th idk why but 5th is for handling errors and ignore them*/
-    htmlDocPtr doc = htmlReadMemory(html, strlen(html), NULL, NULL, HTML_PARSE_NOERROR | HTML_PARSE_NOWARNING); //
-    if (!doc)
-    {
-        fprintf(stderr, "Failed to parse HTML.\n");//fprintf means to decide the type of the print and we have 3 types stderr stdout stdin
-        return;
-    }
 
-    //the xmlXPathContextPtr is data type for the XPath conrtext and the function of it will convert from html tree to xpath context
-    xmlXPathContextPtr content = xmlXPathNewContext(doc);
-    if (!content)
-    {
-        fprintf(stderr,"Failed to create a xpath query\n");
-        xmlFreeDoc(doc);
-        return;
-    }
 
-    //the data type for pointing to an object and the xmlpathEvalExpression function is for reading the xpath and making
-    //xpath qeuries and //a[@href] means that find every <a> tag that has href inside it from the 2nd atgument which is Xpath
-    xmlXPathObjectPtr result = xmlXPathEvalExpression((xmlChar*)"//a[@href]", content);
+
+
+
 
     //if the webrequest is ok but either the result didn't occur or there's no hrefs print that
     if (!result || xmlXPathNodeSetIsEmpty(result->nodesetval))
@@ -134,6 +169,7 @@ void parse_links(char *url,int links_wanted, int Mode, int Depth)
             //if the href start from a-z, A-Z, or '.' take it and combine it
             if ((href[0]  >= 'a' && href[0] <= 'z')  || (href[0]  >= 'A' && href[0] <= 'Z') || href[0] == '.' )
             {
+                //Make Sure to free any xmlBuildURI with xmlFree() 
                 xmlChar *href_updated = xmlBuildURI(href, (xmlChar *)url);  
                 href = xmlStrdup(href_updated);
             }
@@ -229,23 +265,8 @@ void parse_links(char *url,int links_wanted, int Mode, int Depth)
         }
     }
     //free every thing
-    xmlXPathFreeObject(result);
-    xmlXPathFreeContext(content);
-    xmlFreeDoc(doc);
 }
 
 
 
-//duplicate, to check that the links aren't duplicated
-bool is_duplicate(char *url)
-{
-    for (int i = 0; i < link_crawled; i++)
-    {
-        if (strcmp(urlman[i].name, url) == 0)
-        {
-            return true;
-        }
-    }
-    return false;
-}
 
