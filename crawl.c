@@ -68,7 +68,7 @@ void Crawl(Crawler* crawler, const char* start_url){
                         continue;
                     } 
 
-                    fprintf(stdout,"%i- Found this sublink:%s %s %s |"
+                    fprintf(stdout,"%zu- Found this sublink:%s %s %s |"
                         "From this origignal link:%s %s %s\n",
                         crawler->foundLinks++,
                         AC_GREEN ,
@@ -94,7 +94,11 @@ void Crawl(Crawler* crawler, const char* start_url){
                         }
 
                         next->depth = current->depth + 1;
-                        stackAdd(&crawler->stack, next);
+                        if(!stackAdd(&crawler->stack, next)){
+                            free(next->url);
+                            free(next);
+                            continue;
+                        }
                     }
 
                 }
@@ -165,7 +169,7 @@ void Crawl(Crawler* crawler, const char* start_url){
                         continue;
                     } 
 
-                    fprintf(stdout,"%i- Found this sublink:%s %s %s |"
+                    fprintf(stdout,"%zu- Found this sublink:%s %s %s |"
                         "From this origignal link:%s %s %s\n",
                         crawler->foundLinks++,
                         AC_GREEN ,
@@ -191,7 +195,11 @@ void Crawl(Crawler* crawler, const char* start_url){
                         }
 
                         next->depth = current->depth + 1;
-                        queueAdd(&crawler->queue, next);
+                        if(!queueAdd(&crawler->queue, next)){
+                            free(next->url);
+                            free(next);
+                            continue;
+                        }
                     }
 
                 }

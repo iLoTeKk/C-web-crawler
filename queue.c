@@ -5,7 +5,7 @@ bool queueInit(Queue*queue, size_t size){
         return false;
     }
 
-    queue->arr = malloc(size * sizeof(void*));
+    queue->arr = malloc((size + 1) * sizeof(void*));
     if(!queue->arr){
         return false;
     }
@@ -19,7 +19,7 @@ bool queueInit(Queue*queue, size_t size){
 
 void queueDelete(Queue*queue){
     if(!queue){
-        return false;
+        return;
     }
     if(queue->arr){
         free(queue->arr);
@@ -28,7 +28,7 @@ void queueDelete(Queue*queue){
         queue->rear = 0;
         queue->maxSize = 0;
     }
-    return true;
+    return;
 }
 
 bool queueAdd(Queue*queue, void*element){
@@ -67,7 +67,7 @@ void* queueRear(Queue*queue){
 
 bool queueIsEmpty(Queue*queue){
     if(!queue){
-        return false;
+        return true;
     }
     return queue->front == queue->rear;
 }

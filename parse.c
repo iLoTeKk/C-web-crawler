@@ -110,6 +110,7 @@ void freeHrefs(Hrefs *href){
     for(int i =0; i < href->count; i++){
         xmlFree(href->urls[i]);
     }
+    free(href->urls);
 }
 
 
