@@ -6,7 +6,7 @@
 
 
 //web request function
-char *web_req(char *input)
+char *webRequest(char *input)
 {
 
     Response response;
@@ -36,7 +36,7 @@ char *web_req(char *input)
 
     //this functions will set up the option we need for the request there are more opitons we can read the documentation if we need more
     curl_easy_setopt(curl, CURLOPT_URL, input);
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_chunk);
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writeChunk);
     //this one so we can store it as a variable
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, (void *) &response);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36");
@@ -63,7 +63,7 @@ char *web_req(char *input)
 }
 
 //to store the request in a string function
-size_t write_chunk(void *data, size_t size, size_t nmemb, void *userdata)
+size_t writeChunk(void *data, size_t size, size_t nmemb, void *userdata)
 {
     //to make sure that size doesn't change according to the documintaion
     size_t real_size = size * nmemb;

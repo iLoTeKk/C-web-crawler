@@ -13,18 +13,18 @@ int main(int argc, char* argv[])
         printf("e.g: ./main https://cs50.harvard.edu/x/ 100 1\n");
         return 0;
     }
-    char *user_link = argv[1];
-    int links_wanted = atoi(argv[2]);
-    int Mode = atoi(argv[3]);
-    int Depth = atoi(argv[4]);
+    char *userLink = argv[1];
+    int maxLinks = atoi(argv[2]);
+    int mode = atoi(argv[3]);
+    int depth = atoi(argv[4]);
 
-    if (Mode < 1 || Mode > 2)
+    if (mode < 1 || mode > 2)
     {
         printf("Mode should only be 1 or 2\n");
         return 1;
     }
 
-    if (strncmp(user_link, "http://", 7) != 0 && strncmp(user_link, "https://", 8) != 0)
+    if (strncmp(userLink, "http://", 7) != 0 && strncmp(userLink, "https://", 8) != 0)
     {
         printf("the url should be include the http or https beginnig");
     }

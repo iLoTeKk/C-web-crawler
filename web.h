@@ -14,7 +14,7 @@ typedef struct
 } Response;
 
 
-char *web_req(char *input);
-size_t write_chunk(void *data, size_t size, size_t nmemb, void *userdata);
+char *webRequest(char *input);
+size_t writeChunk(void *data, size_t size, size_t nmemb, void *userdata);
 
 #endif 
