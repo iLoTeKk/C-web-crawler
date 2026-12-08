@@ -9,10 +9,6 @@
 #include <libxml2/libxml/parser.h>
 
 
-#define AC_RED "\x1b[31m"
-#define AC_GREEN "\x1b[32m"
-#define AC_NORMAL "\x1b[m"
-#define AC_BLUE "\x1b[34m"
 
 
 Hrefs parseHtml(char*html){
@@ -110,6 +106,10 @@ bool normalizeHref(xmlChar **href, const char *base_url)
 }
 
 
-
+void freeHrefs(Hrefs *href){
+    for(int i =0; i < href->count; i++){
+        xmlFree(href->urls[i]);
+    }
+}
 
 

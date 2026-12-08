@@ -13,7 +13,7 @@ typedef struct{
 }Queue;
 
 bool queueInit(Queue*queue, size_t size);
-bool queueDelete(Queue*queue);
+void queueDelete(Queue*queue);
 bool queueAdd(Queue*queue, void*element);
 void* queuePop(Queue*queue);
 void* queueFront(Queue*queue);

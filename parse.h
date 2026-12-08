@@ -19,5 +19,6 @@ typedef struct{
 
 Hrefs parseHtml(char*html);
 bool normalizeHref(xmlChar **href, const char *base_url);
+void freeHrefs(Hrefs *href);
 
 #endif

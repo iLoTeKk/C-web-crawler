@@ -17,11 +17,17 @@ bool queueInit(Queue*queue, size_t size){
     return true;
 }
 
-bool queueDelete(Queue*queue){
+void queueDelete(Queue*queue){
     if(!queue){
         return false;
     }
-    free(queue->arr);
+    if(queue->arr){
+        free(queue->arr);
+        queue->arr = NULL;
+        queue->front = 0;
+        queue->rear = 0;
+        queue->maxSize = 0;
+    }
     return true;
 }
 
