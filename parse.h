@@ -1,7 +1,6 @@
 #ifndef PARSE_H
 #define PARSE_H
 
-#include "web.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
