@@ -40,6 +40,8 @@ char *webRequest(char *input)
     //this one so we can store it as a variable
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, (void *) &response);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36");
+    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 10L); 
 
     //if the request succeded it'll return CURLE_OK
     result = curl_easy_perform(curl);
