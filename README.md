@@ -1,5 +1,18 @@
 # C-web-crawler
 
+> **Update:** This project was later revamped after improving my C skills — reorganized into clean modules (`web`, `parse`, `crawl`, `stack`, `queue`), switched from recursion to iterative DFS/BFS, and fixed memory leaks.
+
+#### Build & Usage:
+```bash
+make
+./crawler <URL> <links_wanted> <mode: 1=DFS | 2=BFS> <depth>
+```
+Example:
+```bash
+./crawler https://cs50.harvard.edu/x/ 50 1 2
+```
+For sanitizer debug build: `make debug` | To clean: `make clean`
+
 #### video url:
 https://youtu.be/r2ffs7HexSM
 
